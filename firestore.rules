@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /workspaces/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /public_bio/{handle} {
+      allow read: if true;
+      allow write: if request.auth != null && request.resource.data.owner_uid == request.auth.uid;
+    }
+    match /credit_ledger/{tenantId} {
+      allow read: if request.auth != null && request.auth.uid == tenantId;
+      allow write: if false;
+    }
+  }
+}
